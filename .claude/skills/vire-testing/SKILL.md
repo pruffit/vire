@@ -57,16 +57,7 @@ it('возвращает NotFoundError, если релиза нет', async () 
 из обрезанной ссылки → `isUuid('f442053f-...-9181855a1a2')` === false
 (`apps/web/lib/__tests__/upload.test.ts`). Это дешевле, чем второй раз ловить 500.
 
-## Гейты качества (после каждого набора изменений)
-
-```
-pnpm --filter @vire/web typecheck
-pnpm --filter @vire/web lint
-pnpm --filter @vire/web check:routes   # инвариант роутинга (слаг-конфликты)
-pnpm --filter @vire/web test
-pnpm --filter @vire/web audit:design   # Impeccable — равноправный гейт
-pnpm --filter @vire/web build
-```
+## Инцидент при запуске
 
 ⚠️ **typecheck/lint/test/build НЕ ловят рантайм-баги старта** (слаг-конфликт уронил
 прод v1.0.70). Их ловят `check:routes` + standalone-smoke в CI (`deploy.yml`, job

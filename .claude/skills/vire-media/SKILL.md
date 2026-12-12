@@ -46,7 +46,7 @@ mp3/flac. FLAC отдаётся только по **Signed URL** после по
 
 - `VAULT` — приватный, мастера: `vault/tracks/{trackId}/source.{flac|wav}`.
 - `STREAM` — публичный, HLS: `tracks/{trackId}/hls/*`.
-- Файлы организованы **по track_id, не по артисту** (см. CLAUDE.md / data-schema).
+- Файлы организованы **по track_id, не по артисту** (см. docs/foundation/data-schema.md).
 
 ## Падения и статусы
 

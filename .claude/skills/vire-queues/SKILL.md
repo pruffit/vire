@@ -70,7 +70,7 @@ new Queue(QUEUE_TRANSCODE, { connection, defaultJobOptions: {
    `apps/worker/src/index.ts` + `on('failed')` для терминальной обработки.
 4. Тест обработчика чистыми функциями над job.data, эффекты — за интерфейсами.
 
-## Drizzle — грабли (из CLAUDE.md, соблюдать)
+## Drizzle — грабли
 
 - **Не интерполируй JS-`Date` в raw-`sql`-шаблон**: postgres.js получит её как
   нетипизированный bind → `ERR_INVALID_ARG_TYPE: Received an instance of Date`.

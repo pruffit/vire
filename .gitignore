@@ -1,4 +1,4 @@
-﻿# dependencies
+# dependencies
 node_modules/
 .pnpm-store/
 
@@ -52,5 +52,8 @@ apps/worker/models/
 *.aab
 
 
-# Генерируется turbo при запуске, не исходник
+# Вложенные инструкции генерируются инструментами. Корневой вход версионируется.
 AGENTS.md
+!/AGENTS.md
+/.codex/config.toml
+/.worktreeinclude

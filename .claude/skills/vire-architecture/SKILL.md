@@ -7,45 +7,27 @@ user-invocable: true
 
 # VireMusic — слоистая (гексагональная) архитектура
 
-Полные правила — в корневом `CLAUDE.md` (раздел «Архитектурные правила») и
-`docs/foundation/architecture.md`. Этот скилл — рабочая выжимка с привязкой к коду.
+См. `docs/foundation/architecture.md`. Изменения проходят через сервисы. Для чтения используй `packages/db/src/queries` непосредственно из Server Component или Route Handler с сохранением проверок доступа и видимости. Если чтение требуется также нативному клиенту, предоставь тот же запрос через HTTP. Не создавай для простого чтения отдельный сервис.
 
-## Слои строго сверху вниз
+## Путь записи
 
 ```
 Route Handler (apps/web/app/api/**/route.ts)  — только HTTP
         ↓
-Service / Use-case (packages/core/src/services) — вся бизнес-логика
+Service / Use-case (packages/core/src/{music,platform}/*/services) — вся бизнес-логика
         ↓
 Repository (packages/db/src/repositories)       — запросы к БД
         ↓
 PostgreSQL
 ```
 
-- Хендлер **не знает про БД**. Сервис **не знает про HTTP**. Репозиторий **не знает
+- На пути записи хендлер **не знает про БД**. Сервис **не знает про HTTP**. Репозиторий **не знает
   про бизнес-правила**.
 - `packages/core` **не импортирует ничего из Next.js** (проверяется архитектурным
   аудитом). Только чистый TS + типы.
 - Зависимости вниз: web → core + db; db → core (типы/интерфейсы); core → ни от кого.
 
-## Канонический хендлер (эталон `apps/web/app/api/v1/releases/[releaseId]/route.ts`)
-
-```ts
-export async function GET(_req, { params }) {
-  const { releaseId } = await params;              // 1. достать вход
-  const service = new ReleaseService(new DrizzleReleaseRepository(db)); // 2. собрать DI
-  const result = await service.getWithTracks(releaseId);               // 3. вызвать use-case
-  if (!result.ok) {                                                    // 4. ошибка как значение
-    if (result.error instanceof NotFoundError)
-      return NextResponse.json({ error: 'Release not found' }, { status: 404 });
-    return NextResponse.json({ error: 'Internal server error' }, { status: 500 });
-  }
-  return NextResponse.json(result.value);          // 5. ответ
-}
-```
-
-Хендлер собирает репозиторий, инъектирует в сервис, маппит `Result` → HTTP-код.
-Никакого `db.select()` прямо в хендлере.
+На записи хендлер валидирует внешний ввод, собирает зависимости, вызывает сервис и маппит Result в HTTP. Учитывай действующие requireAccess и getCaller в затронутом маршруте.
 
 ## Ошибки как значения, не исключения сквозь слои
 
@@ -92,8 +74,7 @@ app/ → pages/ → widgets/ → features/ → entities/ → shared/
 
 ## Чек-лист перед коммитом backend-изменения
 
-- [ ] Логика — в `packages/core`, не в хендлере и не в репозитории.
+- [ ] Бизнес-логика записи — в `packages/core`, не в хендлере и не в репозитории.
 - [ ] Сервис возвращает `Result`, хендлер маппит на HTTP-коды.
 - [ ] Вход провалидирован zod / гардом; UUID-параметры через `isUuid`.
 - [ ] `packages/core` не тянет Next/Drizzle напрямую.
-- [ ] Гоняй гейты из CLAUDE.md: typecheck, lint, check:routes, test, build.
