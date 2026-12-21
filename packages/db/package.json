@@ -22,14 +22,14 @@
   "dependencies": {
     "@vire/core": "workspace:*",
     "drizzle-orm": "^0.45.4",
-    "postgres": "^3.4.5"
+    "postgres": "^3.4.11"
   },
   "devDependencies": {
     "@types/node": "^22",
     "@vire/config": "workspace:*",
     "dotenv": "^17.4.2",
     "drizzle-kit": "^0.31.11",
-    "tsx": "^4.23.15",
+    "tsx": "^4.23.16",
     "typescript": "^5.8.3",
     "vitest": "^4.1.12"
   }
